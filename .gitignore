@@ -1,0 +1,5 @@
+DiskInfo.exe
+DiskInfo.exe.manifest
+*.obj
+*.res
+version.h
