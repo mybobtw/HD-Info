@@ -386,8 +386,12 @@ std::vector<BYTE> EncodePng(const BYTE* px, int w, int h) {
 }
 
 void ExportImage(HWND owner) {
-    static const wchar_t* const kInfoLabel[4] = { L"電腦名稱", L"電腦型號", L"CPU", L"記憶體" };
-    const std::wstring info[4] = { g.pcname, g.model, g.cpu, g.mem };
+    static const wchar_t* const kInfoLabel[5] = { L"電腦名稱", L"電腦型號", L"CPU", L"記憶體", L"匯出時間" };
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    wchar_t stamp[40];
+    swprintf_s(stamp, L"%04d-%02d-%02d %02d:%02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    const std::wstring info[5] = { g.pcname, g.model, g.cpu, g.mem, stamp };
     wchar_t file[MAX_PATH] = L"硬碟資訊.png";
     OPENFILENAMEW ofn = {};
     ofn.lStructSize = sizeof ofn;
@@ -433,7 +437,7 @@ void ExportImage(HWND owner) {
     int W = 0;
     for (int x : cw) W += x;
     if (infoW > W) { cw[n - 1] += infoW - W; W = infoW; }  // 資訊較寬時，最後一欄補寬
-    const int hh = 4 * rh + pad;  // 資訊區高度
+    const int hh = 5 * rh + pad;  // 資訊區高度
     int H = hh + rh * ((int)rows.size() + 1);
 
     BITMAPINFO bi = {};
@@ -456,7 +460,7 @@ void ExportImage(HWND owner) {
         DeleteObject(hb);
         HGDIOBJ ofi = SelectObject(dc, g.font);
         SetTextColor(dc, C_ROW_TEXT);
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < 5; ++i) {
             int y = pad / 2 + i * rh;
             RECT lr = { pad, y, pad + lw.cx, y + rh }, cr = { pad + lw.cx, y, pad + lw.cx + colon.cx, y + rh };
             RECT vr = { pad + lw.cx + colon.cx, y, W - pad, y + rh };
