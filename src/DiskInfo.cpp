@@ -669,7 +669,7 @@ void Text(HDC dc, const wchar_t* s, RECT r, HFONT font, COLORREF c, UINT flags) 
 }
 
 // 混排文字：ASCII 段落用等寬字型，其他用介面字型；共用基線，過寬時加省略號
-void DrawMixed(HDC dc, const std::wstring& s, RECT r, HFONT uiFont, HFONT monoFont, COLORREF color) {
+void DrawMixed(HDC dc, const std::wstring& s, RECT r, HFONT uiFont, HFONT monoFont, COLORREF color, bool alignRight = false) {
     int avail = r.right - r.left;
     if (avail <= 0 || s.empty()) return;
     HGDIOBJ of = SelectObject(dc, uiFont);
@@ -712,6 +712,7 @@ void DrawMixed(HDC dc, const std::wstring& s, RECT r, HFONT uiFont, HFONT monoFo
             t = s.substr(0, n) + L"…";
         } while (n && run(t, false) > avail);
     }
+    if (alignRight) r.left = std::max<LONG>(r.left, r.right - run(t, false));
     run(t, true);
     SelectObject(dc, of);
 }
@@ -1137,10 +1138,11 @@ void PaintStatus(HWND h) {
             RECT r = {};
             SendMessageW(h, SB_GETRECT, i, (LPARAM)&r);
             r.left += S(14);
-            r.right -= S(8);
+            bool last = i == n - 1;  // 最後一欄（最後更新）靠右，避開縮放握把
+            r.right -= last ? S(20) : S(8);
             r.top = rc.top + 1;
             r.bottom = rc.bottom;
-            DrawMixed(dc, s.data(), r, g.f.ui, g.f.mono, t.sub);
+            DrawMixed(dc, s.data(), r, g.f.ui, g.f.mono, t.sub, last);
         }
         if (!IsZoomed(g.main)) {  // 右下角縮放握把
             for (int a = 0; a < 3; ++a)
