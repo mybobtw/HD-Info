@@ -41,7 +41,7 @@ cl /nologo /EHsc /O2 /W3 /utf-8 /Fo:build\ src\DiskInfo.cpp build\app.res /Fe:bu
 ```
 
 - 原始碼為無 BOM 的 UTF-8，**必須加 `/utf-8`**，否則中文字串會亂碼。
-- `advapi32.lib` 由原始碼內的 `#pragma comment(lib, ...)` 帶入。
+- `advapi32.lib`、`gdiplus.lib`、`dwmapi.lib`、`uxtheme.lib`、`shell32.lib`、`shlwapi.lib`、`xmllite.lib` 由原始碼內的 `#pragma comment(lib, ...)` 帶入。
 
 ## 版本號
 
