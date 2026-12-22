@@ -17,7 +17,19 @@
 2. 以 `rc` 編譯 `src/app.rc`（圖示與版本資源），輸出 `build/app.res`。
 3. 以 `cl` 編譯 `src/DiskInfo.cpp`，輸出 `build/DiskInfo.obj`、`build/DiskInfo.exe` 與 `build/DiskInfo.exe.manifest`。
 
+4. 以 `CN=DiskInfo (self-signed)` 憑證簽章（SHA256，DigiCert 時間戳記）。
+
 編譯失敗（結束代碼非 0）時，腳本會中止並回報錯誤。
+
+## 數位簽章
+
+憑證放在 `Cert:\CurrentUser\My`。換電腦建置時先建立一次：
+
+```powershell
+New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DiskInfo (self-signed)' -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(5)
+```
+
+找不到憑證時只顯示警告，exe 不簽章。自簽憑證預設不受信任，`Get-AuthenticodeSignature` 狀態為 `UnknownError` 屬正常。
 
 ## 手動編譯
 
