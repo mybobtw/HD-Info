@@ -761,8 +761,14 @@ void PaintMain(HWND hwnd) {
         RECT info = { S(16), S(88), rc.right - S(16), S(164) };
         RoundBox(dc, bar, S(12), t.card, CLine());
         RoundBox(dc, info, S(12), t.card, CLine());
-        if (g.logo)
+        if (g.logo) {
+            // 深色主題墊淺色底，否則 logo 的深色框會融入卡片
+            if (t.dark) {
+                RECT chip = { bar.right - S(48), S(26), bar.right - S(8), S(66) };
+                RoundBox(dc, chip, S(8), t.text, t.text);
+            }
             DrawIconEx(dc, bar.right - S(12) - S(32), S(30), g.logo, S(32), S(32), 0, nullptr, DI_NORMAL);
+        }
 
         // 兩欄兩列；同一欄的冒號對齊，視窗拉寬時顯示更多文字
         const wchar_t* const label[2][2] = { { L"電腦名稱", L"電腦型號" }, { L"CPU", L"記憶體" } };
@@ -1515,6 +1521,21 @@ SIZE DefaultSize() {
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int show) {
     InitDpiAwareness();
     SetErrorMode(SEM_FAILCRITICALERRORS);
+
+    // 只允許一個執行個體；重複啟動時提醒，並把原視窗叫到前面
+    // 既有個體以系統管理員執行時，CreateMutexW 會回 ERROR_ACCESS_DENIED
+    CreateMutexW(nullptr, FALSE, L"Local\\DiskInfo_SingleInstance");  // 控制代碼隨行程結束釋放
+    DWORD mutexErr = GetLastError();
+    if (mutexErr == ERROR_ALREADY_EXISTS || mutexErr == ERROR_ACCESS_DENIED) {
+        MessageBoxW(nullptr, L"硬碟檢視工具已在執行中，不可重複執行。", L"硬碟檢視工具",
+                    MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
+        if (HWND old = FindWindowW(L"HdInfoWnd", nullptr)) {
+            if (IsIconic(old)) ShowWindow(old, SW_RESTORE);
+            SetForegroundWindow(old);
+        }
+        return 0;
+    }
+
     HDC sdc = GetDC(nullptr);
     g.dpi = GetDeviceCaps(sdc, LOGPIXELSX);
     ReleaseDC(nullptr, sdc);
