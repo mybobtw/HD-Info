@@ -1139,7 +1139,7 @@ void PaintStatus(HWND h) {
             SendMessageW(h, SB_GETRECT, i, (LPARAM)&r);
             r.left += S(14);
             bool last = i == n - 1;  // 最後一欄（最後更新）靠右，避開縮放握把
-            r.right -= last ? S(20) : S(8);
+            r.right = last ? rc.right - S(14) : r.right - S(8);  // 最後一欄貼齊視窗右緣（不用系統保留的握把寬度）
             r.top = rc.top + 1;
             r.bottom = rc.bottom;
             DrawMixed(dc, s.data(), r, g.f.ui, g.f.mono, t.sub, last);
