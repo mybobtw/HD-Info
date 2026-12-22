@@ -43,11 +43,12 @@
 
 | 檔案 | 說明 |
 |---|---|
-| `DiskInfo.cpp` | 主程式（單檔） |
-| `app.rc` | 圖示與版本資源 |
-| `app.ico` | 由 `three-d-glasses.svg` 重繪的圖示（16~256 px） |
-| `three-d-glasses.svg` | 圖示原始檔 |
+| `src/DiskInfo.cpp` | 主程式（單檔） |
+| `src/app.rc` | 圖示與版本資源 |
+| `src/app.ico` | 由 `three-d-glasses.svg` 重繪的圖示（16~256 px） |
+| `src/three-d-glasses.svg` | 圖示原始檔 |
 | `build.ps1` | 建置腳本，版本號 = 建置時間 |
+| `build/` | 建置輸出（執行檔與中間檔，不納入版控） |
 | `docs/` | 文件 |
 
 建置方式見 [BUILD.md](BUILD.md)。

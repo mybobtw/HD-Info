@@ -13,18 +13,19 @@
 
 腳本會：
 
-1. 依目前時間寫入 `version.h`。
-2. 以 `rc` 編譯 `app.rc`（圖示與版本資源）。
-3. 以 `cl` 編譯 `DiskInfo.cpp`，輸出 `DiskInfo.exe`。
-4. 清除 `DiskInfo.obj`、`app.res`。
+1. 建立 `build/`（若不存在），依目前時間寫入 `build/version.h`。
+2. 以 `rc` 編譯 `src/app.rc`（圖示與版本資源），輸出 `build/app.res`。
+3. 以 `cl` 編譯 `src/DiskInfo.cpp`，輸出 `build/DiskInfo.obj`、`build/DiskInfo.exe` 與 `build/DiskInfo.exe.manifest`。
+
+編譯失敗（結束代碼非 0）時，腳本會中止並回報錯誤。
 
 ## 手動編譯
 
-先在 x64 Native Tools 命令列產生 `version.h`（內容見下），再執行：
+先在 x64 Native Tools 命令列切到專案根目錄，建立 `build\`，產生 `build\version.h`（內容見下），再執行：
 
 ```
-rc /nologo app.rc
-cl /nologo /EHsc /O2 /W3 /utf-8 DiskInfo.cpp app.res /Fe:DiskInfo.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib comdlg32.lib
+rc /nologo /I build /fo build\app.res src\app.rc
+cl /nologo /EHsc /O2 /W3 /utf-8 /Fo:build\ src\DiskInfo.cpp build\app.res /Fe:build\DiskInfo.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib comdlg32.lib
 ```
 
 - 原始碼為無 BOM 的 UTF-8，**必須加 `/utf-8`**，否則中文字串會亂碼。
@@ -43,8 +44,8 @@ cl /nologo /EHsc /O2 /W3 /utf-8 DiskInfo.cpp app.res /Fe:DiskInfo.exe /link /SUB
 
 數字版本為四個 16 位數：`年, 月日, 時分, 秒`。屬性頁「檔案版本」顯示文字版本 `VER_STR`。
 
-不經過 `build.ps1` 直接編譯時，版本會停在上一次的 `version.h`。
+不經過 `build.ps1` 直接編譯時，版本會停在上一次的 `build/version.h`。
 
 ## 圖示
 
-`app.ico` 為 PNG 內嵌格式，含 16/24/32/48/64/128/256 px。視窗圖示與右上角 logo 都從 `app.rc` 的資源 ID 1 載入。
+`src/app.ico` 為 PNG 內嵌格式，含 16/24/32/48/64/128/256 px。視窗圖示與右上角 logo 都從 `src/app.rc` 的資源 ID 1 載入。
